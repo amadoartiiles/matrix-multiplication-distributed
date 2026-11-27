@@ -1,0 +1,101 @@
+{
+  "numpy_version": "2.2.5",
+  "input": {
+    "reused_from": "Assignment 1 generator (scripts/generate_inputs.py, commit 441ae4d), also used in Assignments 2 and 3",
+    "generator": "numpy.random.default_rng (PCG64), seeded with [seed, n]",
+    "seed": 20261012,
+    "distribution": "uniform",
+    "low": -1.0,
+    "high": 1.0,
+    "dtype": "float64 (IEEE 754 binary64), little-endian, row-major"
+  },
+  "files": {
+    "A_1024.bin": {
+      "n": 1024,
+      "bytes": 8388608,
+      "sha256": "d171357856be712b438d9b9cbae90d89c451b66c7b4f28ecf2b58c882d3de34b"
+    },
+    "B_1024.bin": {
+      "n": 1024,
+      "bytes": 8388608,
+      "sha256": "6f9f60d1e7029df52c4cd1f7c84ccc9b13a59aaa77ff256c2222250f0a89bfed"
+    },
+    "A_2048.bin": {
+      "n": 2048,
+      "bytes": 33554432,
+      "sha256": "aa92e9277185e186c3c835303ddf259379a731384339a5e82eb601ca7a7b853d"
+    },
+    "B_2048.bin": {
+      "n": 2048,
+      "bytes": 33554432,
+      "sha256": "0706606681099f24494f86c870fc7712bf30418bb1e23eb67ca0aafe9aafcb28"
+    },
+    "A_2580.bin": {
+      "n": 2580,
+      "bytes": 53251200,
+      "sha256": "0225d84150bf31eba3fa9329f74249b5cc11245fff0bf1048db135990ad5aaf7"
+    },
+    "B_2580.bin": {
+      "n": 2580,
+      "bytes": 53251200,
+      "sha256": "4ddb37c11e7d8eb5f40893fa73a7561a91f029b89a8aa70a09333ca963fa57d7"
+    },
+    "A_3251.bin": {
+      "n": 3251,
+      "bytes": 84552008,
+      "sha256": "6c8edd985ba88c1065486a05ac69ad38398dfec5d04a87aec25789e2ea39467a"
+    },
+    "B_3251.bin": {
+      "n": 3251,
+      "bytes": 84552008,
+      "sha256": "13d372ca8cd63dbc594eec81434db01d2c7c615943cd2dd8ca85d1cd55765f00"
+    },
+    "A_4096.bin": {
+      "n": 4096,
+      "bytes": 134217728,
+      "sha256": "0f59900227da120f5af998ccd35791aea19044dbf79b13bce5e8cd38baa41894"
+    },
+    "B_4096.bin": {
+      "n": 4096,
+      "bytes": 134217728,
+      "sha256": "1ff239cd0111015eaa4a3a8bf36c88809023593aa42e5f858c9acba0c8480bd9"
+    },
+    "A_5161.bin": {
+      "n": 5161,
+      "bytes": 213087368,
+      "sha256": "b6babf0671d9f039b051f93fb2f00fc60cac097cdfba99a02175a6c38a0a8863"
+    },
+    "B_5161.bin": {
+      "n": 5161,
+      "bytes": 213087368,
+      "sha256": "6e63dd21c21eda9ee1bd4d3747f540e5f32e035d7a0c3980267e05119d4568d2"
+    },
+    "A_6144.bin": {
+      "n": 6144,
+      "bytes": 301989888,
+      "sha256": "8235578db9244eaa796c85e22b80942c1f864e4a4f3dd4d56e3ced2e59fca0ef"
+    },
+    "B_6144.bin": {
+      "n": 6144,
+      "bytes": 301989888,
+      "sha256": "8a1cd52b55f230c3bd6a47ff4bf7c1e9ddbed674a701de806d612910544189f2"
+    }
+  },
+  "check_against_earlier_assignments": [
+    {
+      "manifest": "../Assignment 1/data/manifest.json",
+      "files_compared": 4,
+      "identical": 4
+    },
+    {
+      "manifest": "../Assignment 2/data/manifest.json",
+      "files_compared": 6,
+      "identical": 6
+    },
+    {
+      "manifest": "Assignment 3 data/manifest.json",
+      "files_compared": 8,
+      "identical": 8
+    }
+  ]
+}

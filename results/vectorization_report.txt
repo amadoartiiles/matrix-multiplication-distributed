@@ -1,0 +1,13 @@
+Loop vectorisation reported by GCC (-fopt-info-vec-optimized; basic-block
+vectorisation lines omitted); the kernel containing each loop is in brackets.
+
+== c/distributed.c: -O2 -std=c11 -Wall -Wextra -fopenmp ==
+c/distributed.c:93:44: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_blocked_rows]
+c/distributed.c:125:35: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_blocked_rows_omp]
+c/distributed.c:404:27: optimized: loop vectorized using 16 byte vectors and unroll factor 4   [selftest]
+
+== c/baselines/parallel.c: -O2 -std=c11 -Wall -Wextra -fopenmp ==
+c/baselines/parallel.c:131:44: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_blocked_seq]
+c/baselines/parallel.c:85:31: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_ikj_seq]
+c/baselines/parallel.c:164:35: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_blocked_omp]
+c/baselines/parallel.c:108:23: optimized: loop vectorized using 16 byte vectors and unroll factor 2   [mm_ikj_omp]

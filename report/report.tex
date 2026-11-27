@@ -1,0 +1,878 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[varqu,scaled=0.95]{zi4}
+\usepackage[margin=2.3cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage[parfill]{parskip}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont={bf,color=accent},skip=6pt]{caption}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+
+% ---------------------------------------------------------------------
+% Colours (methods match the figures)
+\definecolor{accent}{HTML}{1F3A5F}
+\definecolor{accentlight}{HTML}{EEF3F9}
+\definecolor{rulegray}{HTML}{C9D3DF}
+\definecolor{codebg}{HTML}{F8F9FB}
+\definecolor{codekw}{HTML}{8A3FA0}
+\definecolor{codecomment}{HTML}{6B7785}
+\definecolor{mikj}{HTML}{EB6834}
+\definecolor{mblocked}{HTML}{4A3AA7}
+\definecolor{momp}{HTML}{2A78D6}
+
+% ---------------------------------------------------------------------
+% Headings
+\titleformat{\section}{\Needspace{8\baselineskip}\Large\bfseries\color{accent}}{\thesection}{0.7em}{}
+  [\vspace{-4pt}{\color{rulegray}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titleformat{\subsection}{\Needspace{7\baselineskip}\large\bfseries\color{accent}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% A concept heading on its own line, with space above, inside a section
+\newcommand{\concept}[1]{\par\addvspace{8pt}\Needspace{5\baselineskip}%
+  \noindent{\color{accent}\bfseries\boldmath #1}\par\nopagebreak\vspace{2pt}}
+
+% Page style
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{codecomment}Assignment 4 \textperiodcentered{} Distributed matrix multiplication}
+\fancyhead[R]{\small\color{codecomment}\AuthorName}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulegray}\hrule height\headrulewidth}}
+
+% Lists
+\setlist{itemsep=3pt,parsep=0pt,topsep=4pt}
+
+% Floats: let large figures and tables share pages with text instead of leaving gaps
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+
+% ---------------------------------------------------------------------
+% Boxes
+\newtcolorbox{infobox}[1][]{enhanced,breakable,colback=accentlight,colframe=accent,
+  boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,right=10pt,top=6pt,bottom=6pt,
+  before upper={\setlength{\parskip}{5pt}},#1}
+\newtcolorbox{titledbox}[1]{enhanced,breakable,colback=accentlight,colframe=accent,
+  boxrule=0.6pt,arc=2pt,left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\bfseries #1},fonttitle=\normalsize,coltitle=white,
+  before upper={\setlength{\parskip}{5pt}}}
+
+% Code listings
+\lstdefinestyle{kernel}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codecomment},
+  numbers=left, numberstyle=\scriptsize\color{codecomment}, numbersep=8pt,
+  showstringspaces=false, columns=fullflexible, keepspaces=true,
+  aboveskip=0pt, belowskip=0pt, xleftmargin=14pt
+}
+\newtcblisting{codebox}[3]{enhanced,breakable,listing only,
+  listing options={style=kernel,language=#1},
+  colback=codebg,colframe=#3,boxrule=0.6pt,leftrule=3pt,arc=2pt,
+  left=4pt,right=6pt,top=4pt,bottom=4pt,
+  title={\ttfamily\small #2},coltitle=black,colbacktitle=#3!12,
+  fonttitle=\bfseries,toptitle=1pt,bottomtitle=1pt}
+
+% Tables
+\renewcommand{\arraystretch}{1.12}
+
+% ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+\definecolor{mmpi}{HTML}{2A78D6}
+\definecolor{mbcast}{HTML}{EB6834}
+\definecolor{mgather}{HTML}{4A3AA7}
+
+\input{../results/summary/tables.tex}
+
+\newcommand{\AuthorName}{Amado Artiles Rodríguez}
+\newcommand{\RepoURL}{https://github.com/amadoartiiles/matrix-multiplication-distributed}
+\newcommand{\AThreeURL}{https://github.com/amadoartiiles/matrix-multiplication-parallel}
+\newcommand{\AOneURL}{https://github.com/amadoartiiles/matrix-multiplication-studies}
+
+\hypersetup{pdftitle={Assignment 4: Distributed Matrix Multiplication},
+  pdfauthor={\AuthorName}}
+
+\begin{document}
+
+% =====================================================================
+% Title block
+\thispagestyle{empty}
+\begin{tcolorbox}[enhanced,colback=accent,colframe=accent,coltext=white,arc=3pt,
+  left=14pt,right=14pt,top=12pt,bottom=12pt]
+{\small BIG DATA \quad\textperiodcentered\quad Grado en Ciencia e Ingeniería de Datos \quad\textperiodcentered\quad ULPGC \quad\textperiodcentered\quad 2026--2027}
+
+\vspace{8pt}
+{\LARGE\bfseries Assignment 4: Distributed\\[2pt] Matrix Multiplication with MPI}
+
+\vspace{8pt}
+{\large How does a message-passing matrix multiplication scale with processes and machines,
+and where does its time go?}
+\end{tcolorbox}
+
+\vspace{4pt}
+\noindent{\large\bfseries \AuthorName}\hfill{\color{codecomment}November 2026}\\
+{\small Repository: \url{\RepoURL}}
+
+\vspace{6pt}
+\begin{infobox}
+{\color{accent}\bfseries Abstract}\par\vspace{3pt}
+The validated cache-blocked kernel of Assignments~2--3 was distributed with MPI (MS-MPI):
+rows of $A$ are scattered, $B$ is broadcast to every process and the row blocks of $C$ are
+gathered, each phase timed separately. On one 8-core / 16-thread laptop (local execution,
+$n=1024$--6144, 1--16 processes, 5 repetitions) every run reproduced the sequential result bit
+for bit. The best median speed-ups were 3.3--3.8; OpenMP threads on the same cores were
+10--14\,\% faster. Communication took at most 6.4\,\% of the time for $n\ge4096$ up to 8 processes, so the
+limit was the node itself (shared clock, cache and memory), confirmed by a weak-scaling
+efficiency of 0.21 at 16 processes. Replicating $B$ multiplied the memory of the node by up
+to 6.8. A planned two-machine run could not be launched (MS-MPI start-up failed between two
+workgroup PCs), so no inter-machine results are reported. Conclusions apply to this one
+machine.
+
+\vspace{4pt}
+{\small\textbf{Keywords:} matrix multiplication, MPI, distributed memory, strong and weak
+scaling, collective communication, hybrid MPI+OpenMP, benchmarking.}
+\end{infobox}
+
+% =====================================================================
+\section{Introduction and objective}
+
+Assignment~3 parallelised the blocked dense multiplication with OpenMP threads that share one
+copy of the matrices in the memory of one machine; its best speed-up was about $4\times$ on
+8 cores. A shared address space cannot grow beyond one machine. Distributed-memory
+programming removes that limit: each process owns its data, and data move only through
+explicit messages, so processes may run on different machines \cite{mpi41}. The price is the
+time and memory needed to move and replicate data. This study measures that price for the same
+kernel on the same laptop; an extension to two machines was planned but could not be run
+(Section~\ref{sec:multinode}).
+
+\begin{titledbox}{Research question}
+How do runtime, speed-up, efficiency and memory of an MPI dense matrix multiplication change
+with the number of processes $P$ and the matrix size $n$, compared with the validated sequential
+kernel and with its OpenMP version; and how much of the time is computation, data distribution,
+result collection and framework start-up, on one node and across two machines?
+\end{titledbox}
+
+\concept{Hypotheses (stated before the measurement campaign)}
+\begin{enumerate}[label=\textbf{H\arabic*}, leftmargin=2.2em]
+  \item On one node the processes run the same kernel on the same cores as the OpenMP threads,
+        so the compute phase scales at most as well as OpenMP (speed-up about 4 at 8 cores),
+        and the end-to-end MPI time is never shorter than the OpenMP time.
+  \item The broadcast sends the $8n^2$ bytes of $B$ to $P-1$ processes, while the work per
+        process falls as $2n^3/P$. The communication share therefore grows with $P$ and
+        falls with $n$ (roughly as $P^2/n$), and is small for large $n$ on one node, where
+        messages are memory copies.
+  \item Because every process holds a full copy of $B$, the memory of the node grows linearly
+        with $P$, in contrast with OpenMP, whose memory does not depend on the thread count.
+  \item Across two machines the broadcast and the scatter cross the network, whose bandwidth is
+        two to three orders of magnitude below that of memory, so for the feasible sizes the
+        two-machine run is slower than the one-machine run with the same number of processes.
+        (Not tested: the two-machine experiment could not be run, Section~\ref{sec:multinode}.)
+\end{enumerate}
+
+% =====================================================================
+\section{Background}
+
+\concept{Message passing and collective operations}
+MPI programs consist of $P$ processes (\emph{ranks}) with private memory that communicate
+through point-to-point messages and collective operations \cite{mpi41}. Three collectives are
+used here: \texttt{MPI\_Scatterv} sends a different contiguous piece of a buffer on the root to
+every rank, \texttt{MPI\_Bcast} sends the same buffer to every rank, and \texttt{MPI\_Gatherv}
+collects pieces of different sizes on the root. Implementations choose algorithms (binomial
+trees, pipelined or scatter-allgather broadcasts) by message size and process count
+\cite{thakur}; a simple cost model for a message of $m$ bytes is $\alpha+m/\beta$, with latency
+$\alpha$ and bandwidth $\beta$ \cite{hockney}. Between processes of one machine, MS-MPI moves
+messages through shared memory, so $\beta$ is a memory-copy bandwidth; between machines it uses
+TCP sockets over the network \cite{msmpi}.
+
+\concept{Partitioning dense matrix multiplication}
+With a 1-D row partition, rank $r$ owns $n/P$ rows of $A$ and of $C$ and needs the whole of
+$B$: computation per rank is $2n^3/P$ flops, while $B$ has to reach every rank, so the data
+sent grows as $(P-1)\,8n^2$ bytes. 2-D algorithms such as SUMMA \cite{summa} and Cannon's
+\cite{cannon} split $B$ as well and reduce the data per process to $O(n^2/\sqrt{P})$, at the
+cost of more messages and a more complex code. The 1-D scheme was chosen because it reuses
+the validated kernel unchanged and keeps the order of every sum (below), and because the
+number of processes in this study (at most 16) is small.
+
+\concept{Strong and weak scaling}
+\emph{Strong scaling} keeps the problem fixed while $P$ grows: speed-up $S(P)=T_\text{seq}/T_P$,
+efficiency $E(P)=S(P)/P$ \cite{amdahl}. \emph{Weak scaling} grows the problem with $P$ so that
+the work per process stays constant \cite{gustafson}. For dense multiplication the work is
+$2n^3$, so constant work per process requires $n_P=n_1P^{1/3}$; keeping $n$ or $n^2$ per
+process constant would not. The weak-scaling efficiency is then
+$E_w(P)=T_1\,w_P/T_P$, where $w_P=n_P^3/(P\,n_1^3)\approx1$ corrects the rounding of $n_P$.
+
+\concept{Hybrid MPI + OpenMP}
+Ranks can themselves run OpenMP threads. On one node this trades the replication and copies
+of MPI against the shared caches of threads; it is the usual configuration on clusters of
+multi-core nodes \cite{rabenseifner}.
+
+\concept{Error bound}
+As in Assignments~1--3, a computed dot product of length $n$ satisfies
+$|\hat C-C|\le\gamma_n|A||B|$ element-wise, with $\gamma_n=nu/(1-nu)$ and $u=2^{-53}$
+\cite[Sec.~3.5]{higham}.
+
+% =====================================================================
+\section{Methodology}
+
+\subsection{Implementations}
+Three programs are measured, all plain C11 without numerical libraries:
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{basic} (\texttt{basic\_ijk}): the Assignment~1 C program, unchanged
+        (commit \texttt{441ae4d}), the validated textbook i-j-k loop.
+  \item \textbf{sequential and parallel baselines} (\texttt{blocked\_seq}, \texttt{blocked\_omp}):
+        the Assignment~3 program, unchanged (commit \texttt{319d6db}): the cache-blocked kernel
+        (tile 64) and its OpenMP version, pinned one thread per physical core first.
+  \item \textbf{distributed}: new, \texttt{c/distributed.c}, MPI with MS-MPI 10.1
+        \cite{msmpi}; called \texttt{mpi\_blocked} with one thread per rank and
+        \texttt{mpi\_blocked\_omp} with $t>1$ threads per rank. Figure~\ref{lst:mpi} shows the data flow of one multiplication.
+\end{itemize}
+
+\par\addvspace{4pt}
+\captionof{figure}{One distributed multiplication (abridged from \texttt{c/distributed.c}).
+Rank~0 holds $A$ and $B$ before timing; the counts and displacements give rank $r$ either
+$\lfloor n/P\rfloor$ or $\lfloor n/P\rfloor+1$ consecutive rows. Every phase ends with a barrier
+so that the four phase times do not overlap.}
+\label{lst:mpi}
+\nopagebreak\vspace{2pt}
+\begin{codebox}{C}{run\_once() \textperiodcentered{} partitioning, placement of computation, collection of the result}{mmpi}
+MPI_Barrier(comm);                           t0 = MPI_Wtime();
+MPI_Scatterv(A, counts, displs, MPI_DOUBLE,   /* rows of A -> owners      */
+             A_local, counts[rank], MPI_DOUBLE, 0, comm);
+MPI_Barrier(comm);                           t1 = MPI_Wtime();
+MPI_Bcast(B, n*n, MPI_DOUBLE, 0, comm);       /* whole B -> every rank    */
+MPI_Barrier(comm);                           t2 = MPI_Wtime();
+C_local = mm_blocked_rows(A_local, B, m_r, n, 64);  /* calloc + Assignment 3 loops */
+MPI_Barrier(comm);                           t3 = MPI_Wtime();
+MPI_Gatherv(C_local, counts[rank], MPI_DOUBLE, /* row blocks of C -> rank 0 */
+            C, counts, displs, MPI_DOUBLE, 0, comm);
+MPI_Barrier(comm);                           t4 = MPI_Wtime();
+\end{codebox}
+\par\addvspace{6pt}
+
+\concept{Partitioning, placement and result}
+The matrices are partitioned by contiguous blocks of rows (1-D). Rank~0 is the only process
+that reads the input files; it keeps its own rows in place (\texttt{MPI\_IN\_PLACE}). Every
+rank computes the rows of $C$ that correspond to its rows of $A$, using the local kernel
+\texttt{mm\_blocked\_rows}: the Assignment~3 \texttt{blocked\_seq} loop nest with the row loop
+bounded by the $m_r$ local rows instead of $n$ (the bodies are unchanged). With $t>1$ threads
+the local kernel is the Assignment~3 OpenMP version with the same change. The result is
+assembled in an $n\times n$ buffer on rank~0, which, like the inputs, could be written to a file
+by rank~0; writing is not part of the measurement.
+
+\concept{Identical arithmetic and safe access}
+Each $C_{ij}$ is computed by one rank (and one thread), starting from 0 and adding
+$A_{ik}B_{kj}$ in increasing $k$ order, exactly as in \texttt{basic\_ijk} and
+\texttt{blocked\_seq}. All programs, rank counts and thread counts must therefore produce
+\emph{bitwise identical} results; this is checked for every run (Section~\ref{sec:correct}).
+Ranks share no memory. Inside a rank, the threads write disjoint row tiles of the local $C$
+(as in Assignment~3), and only the master thread calls MPI (\texttt{MPI\_THREAD\_FUNNELED}).
+
+\concept{Equal code generation}
+The GCC vectorisation report (\texttt{results/vectorization\_report.txt}) lists the same
+vectorisation (16-byte vectors, unroll factor~2) for \texttt{mm\_blocked\_rows},
+\texttt{mm\_blocked\_rows\_omp} and the Assignment~3 kernels, so the local computation is
+compiled like the baselines.
+
+\subsection{Workers, processes and machines}
+In this report a \emph{rank} is one MPI process, a \emph{thread} an OpenMP thread inside a
+rank, and a \emph{node} one physical machine. The total number of execution contexts is
+$P\times t$. All single-node experiments are a \textbf{local execution}: up to 16 ranks run on
+one laptop with 8 physical cores and 16 logical processors. They measure the behaviour of the
+framework, of process-based parallelism and of shared-memory message transport, not network
+performance or the memory capacity of several machines. A two-machine experiment was
+prepared but could not be run (Section~\ref{sec:multinode}).
+
+\concept{Placement}
+The ranks of a node are numbered with \texttt{MPI\_Comm\_split\_type(MPI\_COMM\_TYPE\_SHARED)}
+and every rank pins itself and its threads to disjoint logical processors in the ``spread''
+order of Assignment~3 (one per physical core first, then the SMT siblings): thread $j$ of local
+rank $l$ runs on logical processor $\text{spread}[(l\,t+j)\bmod16]$. \texttt{mpiexec} is given no
+affinity option. After the measurements every rank reports where its threads run.
+
+\subsection{Inputs}
+The inputs are those of Assignments~1--3: NumPy PCG64 seeded with \texttt{[20261012, n]},
+values uniform in $[-1,1)$, binary64 row-major files. The regenerated files are byte-identical
+to the inputs of Assignment~1 (4/4 shared files), 2 (6/6) and 3 (8/8), checked with SHA-256
+(\texttt{results/input\_manifest.json}). The weak-scaling sizes 2580, 3251 and 5161 were added with the
+same generator.
+
+\subsection{Environment and fixed settings}
+\begin{table}[H]
+\centering
+\caption{Test environment and fixed settings (single node; all reported measurements).}
+\label{tab:env}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\color{accent}}l X@{}}
+\toprule
+CPU & AMD Ryzen 7 7730U (Zen 3), 8 physical cores, 16 logical processors (2-way SMT); 512\,KB L2 per core, 16\,MB L3 shared \cite{amd} \\
+Memory, OS & 16 GB DDR4-3200; Windows 11 Home 10.0.26300; HP Laptop 15-fc0xxx; on AC power, ``Balanced'' plan. Same machine as Assignments~1--3 \\
+MPI & Microsoft MPI 10.1.12498 (runtime and SDK), \texttt{mpiexec -n P}; shared-memory transport between local ranks; \texttt{MPI\_Wtime} resolution $10^{-7}$\,s \\
+Compiler & GCC 16.2.0 (MinGW-w64 UCRT), libgomp (OpenMP 5.1); \texttt{-O2 -std=c11 -Wall -Wextra -fopenmp}, linked with \texttt{msmpi.lib} (Assignment~1 program: no \texttt{-fopenmp}) \\
+Threads & $t$ per rank via \texttt{OMP\_NUM\_THREADS} and \texttt{omp\_set\_num\_threads}; \texttt{OMP\_DYNAMIC=FALSE}; no numerical library in the timed code \\
+Scripts & CPython 3.11.9 (virtual environment), NumPy 2.2.5, Matplotlib 3.10.1, psutil 7.2.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Measurement protocol}
+
+\concept{Timing boundaries}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{MPI end-to-end} ($T_P$): on rank~0 with \texttt{MPI\_Wtime}, from a barrier with
+        $A$ and $B$ in rank~0's memory to the barrier after the gather, i.e.\ with the full $C$ in
+        rank~0's memory. It contains four \textbf{phases} separated by barriers
+        (Figure~\ref{lst:mpi}): scatter, broadcast, compute (allocation and zeroing of the local
+        $C$ block plus the loops; the slowest rank decides its end) and gather (including the
+        allocation of the $n\times n$ result on rank~0). Because of the barriers the phases do
+        not overlap and add up to $T_P$; the per-rank compute times are also recorded, so the
+        time a rank waits for the slowest one is visible as load imbalance. A supplementary
+        experiment removes the three inner barriers to measure their cost.
+  \item \textbf{Baselines}: allocation and zeroing of $C$ plus the loops (Assignments~1--3).
+        The MPI end-to-end time therefore contains data distribution and collection that the
+        shared-memory baselines do not need: this is the cost under study.
+  \item \textbf{Start-up}: \texttt{MPI\_Init} is timed on every rank with
+        \texttt{QueryPerformanceCounter}, and the driver measures the wall time of the whole
+        launch (\texttt{mpiexec} to exit); subtracting all timed multiplications gives a
+        \emph{launch overhead} (process creation, \texttt{MPI\_Init}, reading the inputs,
+        reporting). Reading inputs, checksums, hashing and dumps are outside $T_P$.
+\end{itemize}
+
+\concept{Repetitions and statistics}
+Each configuration runs in a fresh launch: one warm-up multiplication, excluded from the
+statistics (it also establishes the shared-memory connections and creates the OpenMP threads),
+then five measured repetitions. The MPI program does not batch: its shortest sample lasted
+49\,ms, far above the timer resolution; the baseline programs batch samples shorter than
+0.1\,s as in Assignments~1--3 (only OpenMP at $n=1024$ with $p\ge4$).
+Every result is consumed by a checksum and a hash. We report the median and the interquartile
+range (IQR); all samples, including warm-ups, are in \texttt{results/raw/measurements.csv}.
+Speed-up and efficiency use \emph{medians}, relative to \texttt{blocked\_seq} measured in the
+same campaign; efficiency divides by $P\times t$. Configurations run in order of increasing $n$,
+with a 2\,s pause between launches.
+
+\concept{Memory and transfers}
+Every rank reports its Windows peak working set (\texttt{PeakWorkingSetSize},
+\texttt{GetProcessMemoryInfo} \cite{msmem}) at the end of the run; the baselines use the same
+counter through psutil \cite{psutil}, as in Assignments~1--3. We report rank~0, the largest
+other rank, and the sum over the ranks of a node, and compare them with the storage model
+$8n^2\,[(3+1/P)+(P-1)(1+2/P)]$ bytes (rank~0: $A$, $B$, $C$ and its local $C$ block; every
+other rank: $B$ plus its blocks of $A$ and $C$). MS-MPI provides no per-message traffic counter
+here, so the transferred data are reported as the \emph{logical payload} that must reach other
+ranks (scatter and gather: $8n(n-m_0)$ bytes; broadcast: $(P-1)\,8n^2$ bytes), divided by the
+phase time to give an effective rate. The bytes actually moved by the collective algorithms
+may differ (a tree broadcast forwards data between ranks).
+
+\concept{Budgets (declared before the campaign)}
+300\,s per multiplication, 4\,GB peak working set per process and 10\,GB for the sum of the
+processes of the node. A configuration exceeding a budget is stopped and recorded, and larger
+sizes of the same configuration are skipped.
+
+\concept{Design of the experiments}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Baselines:} \texttt{basic\_ijk} at $n=1024$, 2048 (49.7\,s at 2048, so larger
+        sizes were not run); \texttt{blocked\_seq} and \texttt{blocked\_omp} with
+        $p=1,2,4,8,16$ at $n=1024$, 2048, 4096, 6144.
+  \item \textbf{Strong scaling:} \texttt{mpi\_blocked} with $P=1,2,4,6,8,12,16$ ranks
+        ($t=1$) at the same four sizes.
+  \item \textbf{Hybrid:} $n=4096$, $P\times t\in\{1\times8,2\times4,4\times2,1\times16,2\times8,
+        4\times4,8\times2\}$ (with $8\times1$ and $16\times1$ from the strong-scaling runs).
+  \item \textbf{Weak scaling:} $P=1,2,4,8,16$ with $n_P=\operatorname{round}(2048\,P^{1/3})=2048$,
+        2580, 3251, 4096, 5161, i.e.\ $2\cdot2048^3$ flops per rank (within 0.04\,\%).
+  \item \textbf{Barriers (supplementary):} $n=2048$, 4096, $P=2,8,16$ without the inner barriers.
+  \item \textbf{Follow-up, $P=1$ (added after the campaign):} \texttt{blocked\_seq},
+        \texttt{blocked\_omp} ($p=1$) and \texttt{mpi\_blocked} ($P=1$) at $n=4096$, 6144
+        measured again in new launches (Section~\ref{sec:overhead}).
+  \item \textbf{Two machines:} planned with the same program, but not executed
+        (Section~\ref{sec:multinode}).
+\end{itemize}
+The largest size, $n=6144$, keeps the biggest configuration (16 ranks, 6.2\,GB in total)
+well inside the 16\,GB of the laptop; larger single-node sizes would only add memory pressure
+from the replicated $B$, not new information about distribution.
+
+\subsection{Correctness checks}\label{sec:correctmethod}
+\concept{Before benchmarking}
+The MPI self test runs with $P\in\{1,2,3,4,7,16\}$ ranks and $t\in\{1,3\}$ threads per rank on
+the known-answer cases of Assignments~1--3 ($3\times3$ product, $AI=A$, $IA=A$, $A\cdot0=0$,
+non-commuting $2\times2$) and on random matrices of sizes 1 to 257 with tile sizes 64, 16 and 5,
+with and without phase barriers; every result must be bitwise identical to the i-j-k kernel.
+These cases include $n$ not divisible by $P$ and more ranks than rows (ranks with an empty
+block). The OpenMP team size inside every rank is checked as well. The baseline programs run
+their own self tests.
+
+\concept{After benchmarking}
+The results of \texttt{basic\_ijk}, \texttt{blocked\_seq}, \texttt{mpi\_blocked} with $P=1$ and
+$P=16$ and of every weak-scaling run are compared with NumPy's \texttt{A @ B} using the bound
+$|C_\text{impl}-C_\text{ref}|\le2\gamma_n(|A||B|)$ of the earlier assignments (the factor 2
+covers the rounding of both the implementation and the reference, which sums in a different
+order). Between our own programs no tolerance is needed: every run prints a 64-bit FNV-1a
+hash of the bit patterns of $C$, which must equal the hash of the validated result of its size,
+and all repetitions must print the same checksum.
+
+% =====================================================================
+\section{Results}
+
+The single-node campaign ran on 22 November 2026 from 17:54 to 18:51 on AC power: 72
+configurations, all with status \texttt{ok}, 360 measured samples plus 72 warm-ups. No
+configuration reached a budget, so the largest size tested within the budget equals the
+largest attempted: $n=6144$ for all blocked and MPI configurations and $n=2048$ for
+\texttt{basic\_ijk}, which was capped by design (\texttt{results/summary/limits.csv}). The most
+expensive run, MPI with $P=1$ at $n=6144$, took 49.3\,s per multiplication; the largest memory,
+6.2\,GB summed over 16 ranks at $n=6144$. Times are medians of five repetitions; the relative IQR
+in percent is printed in small type next to each time.
+
+\subsection{Correctness}\label{sec:correct}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Self tests:} all 152 checks passed, for every $P$ from 1 to 16 and for both
+        baselines (\texttt{results/selftest.txt}).
+  \item \textbf{Reference check:} 19 dumped results, from $n=1024$ to 6144, agree with NumPy
+        within the bound; the largest error is $9.9\times10^{-13}$ ($n=6144$) and the largest
+        ratio of error to bound $2.5\times10^{-3}$ (\texttt{results/validation.csv}). For every
+        $n$, \texttt{basic\_ijk}, \texttt{blocked\_seq} and MPI with $P=1$ and 16 are bitwise
+        equal to each other.
+  \item \textbf{Every run:} all 72 configurations and the 6 follow-up runs printed the hash of the validated result of
+        their size, with identical checksums across repetitions and the requested OpenMP team
+        in every rank (\texttt{results/hash\_check.csv}).
+\end{itemize}
+The distributed program computes exactly the same numbers as the sequential kernel, so all
+comparisons below are between equal work.
+
+\subsection{Strong scaling on one node}
+Table~\ref{tab:strongtime} gives the median times and Table~\ref{tab:speedup} the speed-ups;
+Figure~\ref{fig:speedup} plots them next to the OpenMP baseline.
+
+\begin{table}[H]
+\centering
+\caption{Median time per multiplication (relative IQR in \%). \texttt{basic ijk}: Assignment~1
+program; \texttt{blocked seq}: Assignment~3 sequential baseline; MPI: end-to-end time with
+$P$ ranks of one thread (local execution, one node).}
+\label{tab:strongtime}
+\resizebox{\linewidth}{!}{\StrongTimeTable}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Speed-up over \texttt{blocked\_seq} (medians) and, in grey, efficiency, for $P$ MPI
+ranks and for $p$ OpenMP threads (the same 1--16 execution contexts of one node). Empty: not
+measured.}
+\label{tab:speedup}
+\small\StrongSpeedupTable
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{../results/figures/fig_strong_speedup.png}
+\caption{Speed-up over \texttt{blocked\_seq} with MPI ranks (left) and OpenMP threads
+(right), log-log. Shaded: quartile range of the speed-up.}
+\label{fig:speedup}
+\end{figure}
+
+Both forms of parallelism follow the same curve up to 4--6 execution contexts and saturate at
+a speed-up of 3.3--3.8 from 6--8 contexts on. For $n\ge4096$ the best MPI speed-up
+(3.30 at $P=8$ for $n=4096$, 3.48 at $P=16$ for $n=6144$) is 9--12\,\% below the best OpenMP
+speed-up (3.76 and 3.82, both at $p=8$), i.e.\ the best OpenMP time is 10--14\,\% shorter.
+At $n=1024$ MPI matches OpenMP up to 8 contexts (3.76 against 3.79); at $n=2048$ it peaks at
+3.67 with 6 ranks against 4.05 with 8 threads. Beyond 8 ranks MPI falls back at the small
+sizes, to 1.5 at $P=16$ for $n=1024$, while 12 and 16 ranks gain at most 3\,\% at $n=6144$. Basic i-j-k is 26
+times slower than \texttt{blocked\_seq} at $n=2048$, so the distributed program with 6 ranks is
+94 times faster than the Assignment~1 basic version.
+
+\subsection{Where the time goes}\label{sec:phases}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{../results/figures/fig_phases.png}
+\caption{Median time of each phase against $P$, with the end-to-end time, the sequential
+baseline and the OpenMP times with $p$ threads (dotted), for $n=2048$ and 6144 (log scales).}
+\label{fig:phases}
+\end{figure}
+
+Figure~\ref{fig:phases} and Table~\ref{tab:phases} (Appendix~\ref{app:tables}) separate the
+four phases. The compute phase falls with $P$ like the OpenMP time and flattens at the same
+point. The broadcast grows almost linearly with $P$: at $n=6144$ from 46\,ms ($P=2$) to
+590\,ms ($P=16$), at $n=2048$ from 6 to 128\,ms. Scatter and gather stay nearly constant
+(their payload is at most $n^2$ doubles whatever $P$), at 3--100\,ms. Hence the non-compute
+share grows with $P$ and shrinks with $n$: at $P=8$ it is 17\,\% for $n=1024$, 14\,\% for
+2048, 6.4\,\% for 4096 and 3.1\,\% for 6144; at $P=16$, 58, 30, 11 and 5.6\,\%.
+Table~\ref{tab:transfer} converts the phases into effective rates: mostly 6--10\,GB/s for the
+broadcast, 5--7\,GB/s for the scatter and 2--4\,GB/s for the gather, the order of a memory copy on this machine
+(the broadcast forwards along a tree, so its logical payload over time can exceed a single copy
+rate). The rates drop at $P=16$, when every logical processor is busy.
+
+\concept{Load imbalance}
+For $n\ge2048$ the ratio between the slowest and the fastest rank of the compute phase is
+1.10--1.32 for $P\le8$ and 1.13--1.21 for $P=16$, but 1.7--1.9 for $P=12$ (2.0 at $n=1024$). With 12 ranks in spread order, ranks 0--3 and 8--11
+share four physical cores with their SMT siblings while ranks 4--7 have a core each: at
+$n=4096$ the shared-core ranks computed for 3.7--3.8\,s and the others for 2.2--2.9\,s
+(\texttt{results/raw/ranks.csv}). Because the row partition is static and equal, the slowest
+rank decides the end of the phase, so $P=12$ wastes the extra capacity of the four single-rank
+cores. With $P=16$ every core runs two ranks and the balance returns.
+
+\concept{Cost of the phase barriers}
+Removing the three inner barriers changed the end-to-end time by $-1$ to $+1.5\,\%$ at
+$n=4096$ and by $-6$ to $-9\,\%$ at $n=2048$ with 8 and 16 ranks
+(Table~\ref{tab:barrier}, Appendix~\ref{app:tables}). The barriers therefore do not distort
+the large-$n$ measurements, but for short runs part of the measured ``communication'' is the
+synchronisation that lets the phases be measured separately.
+
+\subsection{Overhead with one process and start-up cost}\label{sec:overhead}
+\begin{table}[H]
+\centering
+\caption{One process: median times of the sequential baseline, the OpenMP kernel with one
+thread and MPI with one rank (its compute phase and its gather, a local copy of $C$).
+Main campaign.}
+\label{tab:overhead}
+\small\OverheadTable
+\end{table}
+
+With one rank, MPI was 15\,\% and 8\,\% \emph{faster} than \texttt{blocked\_seq} at $n=1024$
+and 2048, equal at 4096 and 10\,\% slower at 6144 (Table~\ref{tab:overhead}). The difference is
+in the compute phase, which runs the same loops; the gather (a local copy of $C$) costs 0.1\,\%.
+Because the sign varies, the $P=1$ configurations at $n=4096$ and 6144 were measured again after
+the campaign, in new launches (Table~\ref{tab:repeat1}).
+
+\begin{table}[H]
+\centering
+\caption{Follow-up: median time with one process in the main campaign and in new launches
+(relative IQR in \%). The follow-up OpenMP run at $n=6144$ overlapped with other work on the
+machine (compilation of this report) and is disturbed.}
+\label{tab:repeat1}
+\small\RepeatOneTable
+\end{table}
+
+In the follow-up, MPI with one rank was within 1.3\,\% of \texttt{blocked\_seq} at both sizes
+(13.48 against 13.52\,s, 45.29 against 44.73\,s): the 10\,\% of the main campaign was a
+difference between launches, not a cost of MPI. The follow-up also shows how large such
+differences can be: the OpenMP $p=1$ run at $n=6144$, which coincided with a \LaTeX{}
+compilation on the same laptop, was 35\,\% slower than in the main campaign. A single-rank MPI
+program therefore has no measurable computational overhead; its costs are start-up and
+memory.
+
+\begin{table}[H]
+\centering
+\caption{Start-up at $n=1024$: \texttt{MPI\_Init} of the slowest rank and launch overhead (wall
+time of the launch minus the six timed multiplications; includes process creation, MPI
+initialisation and reading the 16\,MB of inputs). The same quantity for \texttt{blocked\_seq}
+is \LaunchSeq.}
+\label{tab:launch}
+\small\LaunchTable
+\end{table}
+
+Starting the processes costs 0.1--0.3\,s, growing with $P$ (Table~\ref{tab:launch}), against
+58\,ms for the sequential program; \texttt{MPI\_Init} alone takes 10\,ms with one rank and
+87\,ms with 16. This cost is paid once per job, so it is negligible for one large
+multiplication but comparable to a whole multiplication at $n=1024$ (62\,ms with 8 ranks).
+
+\subsection{Memory}
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{../results/figures/fig_memory.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+\caption{Sum of the peak working sets of all ranks of the node against $P$ (log scale), with
+the storage model (dotted) and \texttt{blocked\_seq} (squares). The detail per rank is in
+Table~\ref{tab:memory}.}
+\label{fig:memory}
+\vspace{6pt}
+\small The memory of the node grows linearly with $P$. The storage model plus about 9\,MB of
+runtime memory per rank (MS-MPI and the C runtime) reproduces the measured sums within
+1\,\% for $n\ge4096$ (the model alone is 2--5\,\% low). At $n=6144$, 16 ranks hold 6.2\,GB against 0.91\,GB for
+\texttt{blocked\_seq} and for OpenMP with 16 threads ($6.8\times$). Rank~0 needs the most memory
+(934\,MB at $P=16$, for $A$, $B$ and the full $C$); every other rank holds a full copy of $B$
+(302\,MB) plus $1/P$ of $A$ and $C$.
+\end{minipage}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Peak working set per rank and of the node (MB), against the storage model.}
+\label{tab:memory}
+\small\MemoryTable
+\end{table}
+
+\subsection{Hybrid ranks $\times$ threads}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{../results/figures/fig_hybrid.png}
+\caption{Median end-to-end time at $n=4096$ for different splits of 8 (left) and 16 (right)
+execution contexts into $P$ ranks of $t$ threads, split into compute and non-compute time;
+dotted: OpenMP alone with the same number of threads.}
+\label{fig:hybrid}
+\end{figure}
+
+With the same number of execution contexts, fewer ranks with more threads are faster
+(Figure~\ref{fig:hybrid}, Table~\ref{tab:hybrid}): with 8 contexts $1\times8$ took 3.59\,s and
+$8\times1$ 3.98\,s; with 16, $1\times16$ took 3.62\,s and $16\times1$ 4.13\,s. The compute
+phase changes little (3.57--3.85\,s); the difference is the communication, which grows from
+0.5\,\% to 6.4\,\% (8 contexts) and to 11.4\,\% (16 contexts) as threads are replaced by ranks,
+and the memory, from 546\,MB to 1.7 and 2.8\,GB. One rank with 8 threads is equivalent to
+OpenMP (3.59 against 3.49\,s, within the variation between launches seen in Assignment~3).
+
+\subsection{Weak scaling}
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}\vspace{0pt}
+\includegraphics[width=\linewidth]{../results/figures/fig_weak.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\vspace{0pt}
+\caption{Weak-scaling efficiency $E_w(P)$ with $2\cdot2048^3$ flops per rank, end-to-end and
+for the compute phase only.}
+\label{fig:weak}
+\vspace{6pt}
+\small Keeping the flops per rank constant, the time grows from 1.66\,s ($P=1$, $n=2048$) to
+7.93\,s ($P=16$, $n=5161$): $E_w=0.82$, 0.63, 0.43 and 0.21 for $P=2$, 4, 8 and 16
+(Table~\ref{tab:weak}). The compute phase alone has almost the same efficiency (0.83 to
+0.22); non-compute time is at most 6.8\,\%. The loss is therefore in the computation itself,
+not in communication.
+\end{minipage}
+\end{figure}
+
+\subsection{Two machines: attempted, not executed}\label{sec:multinode}
+\concept{What was planned}
+The same executable was to run with ranks split between this laptop (rank~0, the only process
+that reads the inputs) and a second Windows PC on the same local network, launched by
+\texttt{mpiexec -hosts} with the MS-MPI process manager (\texttt{smpd}) running on both
+machines. The preparation scripts are in the repository (Reproducibility materials).
+
+\concept{Why it could not be run}
+The two PCs belong to no domain, and MS-MPI authenticates a launch between machines with the
+Windows account of the user. Two problems appeared in sequence:
+\begin{enumerate}[leftmargin=1.6em]
+  \item The remote \texttt{smpd} refused the connection (\emph{access denied}) while the two
+        machines used different accounts. This was solved with a temporary local account with
+        the same name and password on both PCs.
+  \item After authentication, the remote \texttt{smpd} starts a manager process on a dynamic
+        TCP port, and the local \texttt{smpd} could not connect to it (\emph{unable to connect
+        to the smpd manager}, Windows error 1726, ``the remote procedure call failed''). This
+        happened in every attempt, although the machines could reach each other, the fixed
+        \texttt{smpd} port was reachable and inbound firewall rules allowed the MS-MPI
+        executables. The most likely cause is security software or a firewall policy on the
+        second PC blocking the dynamic port, but this was not confirmed.
+\end{enumerate}
+Even the two-rank self test failed at start-up, before any data were sent, so \textbf{no
+measurement across machines exists} and none is reported. The attempt was stopped because of
+the submission deadline. All results in this report are therefore a local execution on one
+machine.
+
+% =====================================================================
+\section{Discussion}
+
+\concept{H1: the node, not MPI, limits the speed-up}
+Up to 8 ranks the distributed compute phase scaled like the OpenMP kernel and saturated at the
+same point, a speed-up of 3.3--3.8 rather than 8. The reason is the one found in Assignment~3:
+all cores of the laptop share one 15\,W power budget, so the clock falls as cores become busy,
+and they share the L3 cache and the memory bandwidth. Distributing the work over processes
+does not change these limits. The weak-scaling result confirms it quantitatively: if the
+loss were communication, $E_w$ would be much lower end-to-end than for the compute phase, but
+the two curves almost coincide; and the strong-scaling compute speed-ups at $n=4096$ divided
+by $P$ (0.78, 0.63, 0.44, 0.22 for $P=2,4,8,16$) predict the measured weak-scaling
+efficiencies (0.82, 0.63, 0.43, 0.21). On this machine adding processes adds no compute
+capacity beyond about 3.5 cores' worth, whatever the programming model.
+
+MPI was never faster than OpenMP at its best configuration, as predicted. For $n\ge4096$ the
+gap of 5--14\,\% consists of two parts: the communication (Section~\ref{sec:phases}) and a
+compute phase that is slower by up to 7\,\% at the same number of contexts (3.72\,s with
+$P=8$ against 3.49\,s with $p=8$ at $n=4096$). A plausible cause of the latter, not verified
+with hardware counters, is that the OpenMP threads read the \emph{same} tiles of $B$ at nearly
+the same time and share them in L3, whereas each rank streams its \emph{own} copy of $B$, so 8
+copies compete for the 16\,MB L3 and the memory bandwidth. The per-rank compute times also
+show more spread than the threads (a rank delayed by background activity delays the whole
+phase).
+
+\concept{H2: communication grows with $P$ and shrinks with $n$}
+Confirmed. The broadcast is the only phase whose payload grows with $P$, and its time grew
+almost linearly with $P$; the scatter and gather payloads are bounded by $8n^2$ bytes. The
+non-compute share fell with $n$ at every $P$ (e.g.\ $P=16$: 58, 30, 11, 5.6\,\% for
+$n=1024$--6144), as the $\alpha+m/\beta$ model with $2n^3/P$ flops per rank predicts. The
+largest deviations from the model appear at $P=16$, where all 16 logical processors run ranks
+that busy-wait inside the collectives \cite{msmpi}: any other process (the operating system,
+the measuring driver) then preempts a rank and delays everyone, which explains the jump of the
+gather at $n=1024$ (2.5 to 64\,ms) and of the scatter at $n=2048$. Leaving one core free, as
+recommended in Assignment~3 for OpenMP, also applies to MPI.
+
+\concept{H3: memory grows linearly with $P$}
+Confirmed: the storage model plus a constant 9\,MB per rank matches the measurements
+within 1\,\% for $n\ge4096$; replicating $B$ is the dominant cost, and at 16 ranks
+the node needed $6.8\times$ the memory of the shared-memory program. This is the main
+practical weakness of the 1-D partition. On one machine it makes MPI strictly worse than
+OpenMP; across machines the same replication is affordable only while one node can hold $B$.
+A 2-D algorithm (SUMMA, Cannon) or a broadcast of $B$ in column panels would bound the memory
+per process by $O(n^2/\sqrt P)$ and is the natural next step for matrices larger than one node.
+
+\concept{Process vs thread granularity}
+The hybrid results show the same trade-off from another angle. For a fixed number of contexts
+on one node, every thread that becomes a rank adds a copy of $B$ and a share of the broadcast,
+and brings nothing in exchange; the best configuration was one rank per node with one thread
+per core. The $P=12$ imbalance illustrates a second, general rule: with a static equal
+partition the processes must have equal speed, so the number of ranks should match the
+number of equal execution units (8 cores, or all 16 logical processors), not an arbitrary
+count. The same rule would govern a run on machines of different speed.
+
+\concept{H4: not tested}
+Without the two-machine run, H4 can be neither confirmed nor rejected. The single-node data
+only show the part of the cost that does not depend on the network: on one node the broadcast
+already grew almost linearly with $P$, and across machines the same payload would travel over
+a link of much lower bandwidth. How large that cost is was not measured.
+
+\concept{Limitations}
+\begin{itemize}[leftmargin=1.4em]
+  \item The single-node experiments are a local execution: they show framework and process
+        overhead and shared-memory transport, not network performance or the memory capacity
+        of several machines. The planned two-machine experiment could not be launched
+        (Section~\ref{sec:multinode}), so H4 and all inter-machine questions are untested.
+  \item Transferred data are logical payloads computed from the message sizes; the bytes moved
+        by MS-MPI's collective algorithms were not measured, and no per-message timing inside
+        a collective is available.
+  \item The phase barriers make the phases additive but add synchronisation; without them
+        the end-to-end time differed by up to 9\,\% for the shortest runs.
+  \item Each configuration was measured in one launch of five repetitions; Assignment~3
+        showed that the same configuration can differ by more between sessions than within
+        one (also visible in \texttt{blocked\_seq}: 1.93\,s here and 1.61\,s in Assignment~3
+        at $n=2048$). Differences below about 10\,\% between launches should not be
+        over-interpreted.
+  \item The causes proposed for the slower MPI compute phase (private copies of $B$ in L3) and
+        for the saturation (clock and power limit) are consistent with the data but were not
+        measured with hardware counters.
+\end{itemize}
+
+% =====================================================================
+\section{Conclusions}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Correctness.} A 1-D row-block MPI distribution of the Assignment~3 kernel
+        (scatter $A$, broadcast $B$, gather $C$) reproduced the sequential result bit for bit
+        in every one of the 78 measured configurations, for 1 to 16 ranks and 1 to 16 threads
+        per rank on one machine.
+  \item \textbf{One node, strong scaling.} The best median speed-ups over the sequential kernel
+        were 3.3--3.8 (efficiency 0.41--0.61 at 6--8 ranks; 12 and 16 ranks added at most
+        3\,\%); OpenMP on the same cores was 10--14\,\% faster for $n\ge4096$. The limit is the
+        shared node (clock, cache, memory), as shown by a weak-scaling efficiency of 0.21 at
+        16 ranks that is almost entirely in the compute phase.
+  \item \textbf{Communication and overhead.} On one node the distribution and collection of
+        data took 0.5--6.4\,\% of the time for $n\ge4096$ and $P\le8$, growing with $P$ (the
+        broadcast payload is $(P-1)\,8n^2$ bytes) and shrinking with $n$; for $n=1024$ with 16
+        ranks it was 58\,\%. Starting the job costs 0.1--0.3\,s, and one MPI process computes
+        as fast as the sequential program (within 1.3\,\% in the follow-up launches).
+  \item \textbf{Memory.} Replicating $B$ makes the memory of a node grow linearly with the
+        number of ranks, $6.8\times$ the shared-memory program at 16 ranks, in agreement with
+        the storage model plus 9\,MB of runtime memory per rank.
+  \item \textbf{Granularity.} With a fixed number of execution contexts, one rank per node with
+        OpenMP threads was the fastest and leanest configuration; uneven placements of ranks on
+        SMT siblings ($P=12$) cause load imbalance under a static partition.
+  \item \textbf{Two machines.} Not executed: MS-MPI could not start a job across two
+        workgroup PCs (Section~\ref{sec:multinode}). Network costs and multi-machine memory
+        capacity were not measured, and H4 remains untested.
+\end{itemize}
+The research question therefore has a scoped answer. On one laptop MPI reproduces, but cannot
+exceed, the speed-up of shared-memory threads, and it pays for it with memory that grows with
+every process. How the program scales across machines, and how much of its time the network
+takes, remains unanswered, because the two-machine experiment could not be run.
+
+\concept{What remains unresolved}
+Whether a 2-D distribution (SUMMA) and non-blocking communication overlapped with computation
+would change the multi-node balance, how the program behaves on a cluster with a fast network
+and identical nodes, and how much of the remaining gap to OpenMP is due to cache sharing of $B$
+were not tested.
+
+% =====================================================================
+\section*{Reproducibility materials}
+Repository: \url{\RepoURL}. It contains the MPI program (\texttt{c/distributed.c}), the
+baselines copied unchanged from Assignment~1 (\url{\AOneURL}, commit \texttt{441ae4d}) and
+Assignment~3 (\url{\AThreeURL}, commit \texttt{319d6db}), the configuration
+(\texttt{config/benchmark\_config.json}, including MS-MPI paths and the experiment definitions),
+the input generator with the SHA-256 of every input, the build, benchmark, validation and
+analysis scripts, a one-command campaign script (\texttt{scripts/run\_campaign.sh}), the scripts
+that prepare the machines of the attempted two-node experiment (\texttt{scripts/make\_node\_bundle.py},
+\texttt{scripts/setup\_node.ps1}), all raw measurements (\texttt{results/raw/}: per sample, per
+configuration and per rank) and a README with exact commands and dependency versions.
+
+\section*{Use of generative AI}
+Claude (Anthropic), used through Claude Code, assisted with: writing and debugging the MPI
+program and the Python scripts (benchmark driver, validation, analysis and figures); setting up
+MS-MPI and the attempted two-machine experiment; running the measurement campaigns on the author's
+machine; and drafting and revising the text of this report. The author defined the study,
+reviewed the code and checked every number in the report against the raw data in the
+repository. Generated content was not used as evidence: all results come from executing the
+code, and all references were checked to exist.
+
+% =====================================================================
+\begin{thebibliography}{99}\small\sloppy
+\setlength{\itemsep}{1pt}
+\bibitem{mpi41} Message Passing Interface Forum, ``MPI: A Message-Passing Interface Standard, Version 4.1,'' Nov. 2023. [Online]. Available: \url{https://www.mpi-forum.org/docs/}
+\bibitem{msmpi} Microsoft, ``Microsoft MPI,'' Microsoft Learn, 2026. [Online]. Available: \url{https://learn.microsoft.com/en-us/message-passing-interface/microsoft-mpi}
+\bibitem{thakur} R.~Thakur, R.~Rabenseifner, and W.~Gropp, ``Optimization of collective communication operations in MPICH,'' \emph{Int. J. High Perform. Comput. Appl.}, vol.~19, no.~1, pp.~49--66, 2005.
+\bibitem{hockney} R.~W. Hockney, ``The communication challenge for MPP: Intel Paragon and Meiko CS-2,'' \emph{Parallel Comput.}, vol.~20, no.~3, pp.~389--398, 1994.
+\bibitem{summa} R.~A. van~de~Geijn and J.~Watts, ``SUMMA: Scalable universal matrix multiplication algorithm,'' \emph{Concurrency: Pract. Exper.}, vol.~9, no.~4, pp.~255--274, 1997.
+\bibitem{cannon} L.~E. Cannon, ``A cellular computer to implement the Kalman filter algorithm,'' Ph.D. dissertation, Montana State Univ., Bozeman, MT, USA, 1969.
+\bibitem{amdahl} G.~M. Amdahl, ``Validity of the single processor approach to achieving large scale computing capabilities,'' in \emph{Proc. AFIPS Spring Joint Computer Conf.}, 1967, pp.~483--485.
+\bibitem{gustafson} J.~L. Gustafson, ``Reevaluating Amdahl's law,'' \emph{Commun. ACM}, vol.~31, no.~5, pp.~532--533, 1988.
+\bibitem{rabenseifner} R.~Rabenseifner, G.~Hager, and G.~Jost, ``Hybrid MPI/OpenMP parallel programming on clusters of multi-core SMP nodes,'' in \emph{Proc. 17th Euromicro Int. Conf. Parallel, Distributed and Network-based Processing}, 2009, pp.~427--436.
+\bibitem{higham} N.~J. Higham, \emph{Accuracy and Stability of Numerical Algorithms}, 2nd ed. Philadelphia, PA, USA: SIAM, 2002.
+\bibitem{amd} Advanced Micro Devices, ``Software Optimization Guide for AMD Family 19h Processors,'' Pub. no. 56665, 2020.
+\bibitem{msmem} Microsoft, ``GetProcessMemoryInfo function (psapi.h),'' Microsoft Learn, 2026. [Online]. Available: \url{https://learn.microsoft.com/en-us/windows/win32/api/psapi/nf-psapi-getprocessmemoryinfo}
+\bibitem{psutil} G.~Rodola, ``psutil documentation,'' 2026. [Online]. Available: \url{https://psutil.readthedocs.io/}
+\end{thebibliography}
+
+% =====================================================================
+\clearpage
+\appendix
+\section{Additional tables}\label{app:tables}
+All values come from \texttt{results/summary/summary.csv}.
+
+\begin{table}[H]
+\centering
+\caption{Median time of each phase, end-to-end time, share of non-compute time and ratio of
+the slowest to the fastest rank in the compute phase (strong scaling, one node).}
+\label{tab:phases}
+\small\PhaseTable
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Logical payload that each phase must deliver to the other ranks, and effective rate
+(payload / median phase time). One node: all transfers are shared-memory copies.}
+\label{tab:transfer}
+\small\TransferTable
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Hybrid configurations at $n=4096$ (relative IQR in \%), with OpenMP alone for
+reference; speed-up over \texttt{blocked\_seq}; WS: peak working set summed over the ranks.}
+\label{tab:hybrid}
+\small\HybridTable
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Weak scaling: $n_P=\operatorname{round}(2048P^{1/3})$; flops per rank relative to
+$P=1$; efficiency $E_w=T_1w_P/T_P$ end-to-end and for the compute phase.}
+\label{tab:weak}
+\small\WeakTable
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{End-to-end time with and without the three inner phase barriers (relative IQR in \%).}
+\label{tab:barrier}
+\small\BarrierTable
+\end{table}
+
+\end{document}

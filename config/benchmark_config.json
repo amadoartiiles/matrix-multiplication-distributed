@@ -1,0 +1,356 @@
+{
+  "measured_repetitions": 5,
+  "warmup_runs": 1,
+  "min_batch_time_s": 0.1,
+  "time_limit_per_multiplication_s": 300,
+  "memory_budget_bytes_per_process": 4000000000,
+  "memory_budget_bytes_per_node": 10000000000,
+  "memory_sampling_interval_s": 0.02,
+  "pause_between_runs_s": 2,
+  "block_size": 64,
+  "mpi": {
+    "implementation": "Microsoft MPI (MS-MPI) 10.1.12498",
+    "mpiexec": "C:/Program Files/Microsoft MPI/Bin/mpiexec.exe",
+    "include": "C:/Program Files (x86)/Microsoft SDKs/MPI/Include",
+    "lib": "C:/Program Files (x86)/Microsoft SDKs/MPI/Lib/x64",
+    "thread_level": "MPI_THREAD_FUNNELED (OpenMP threads never call MPI)",
+    "mpiexec_options": "none besides -n / -hosts; process placement and pinning are done by the program (--affinity spread)",
+    "multinode_exe": "C:/mm4/distributed.exe",
+    "multinode_extra_args": ["-env", "MPICH_NETMASK", "192.168.0.0/24"]
+  },
+  "c": {
+    "compiler": "gcc",
+    "programs": {
+      "distributed": {
+        "source": "c/distributed.c",
+        "exe": "distributed",
+        "flags": [
+          "-O2",
+          "-std=c11",
+          "-Wall",
+          "-Wextra",
+          "-fopenmp"
+        ],
+        "libs": [
+          "-lmsmpi",
+          "-lpsapi",
+          "-lm"
+        ],
+        "mpi": true,
+        "description": "MPI row-block distributed multiplication (new in Assignment 4)"
+      },
+      "parallel": {
+        "source": "c/baselines/parallel.c",
+        "exe": "parallel",
+        "flags": [
+          "-O2",
+          "-std=c11",
+          "-Wall",
+          "-Wextra",
+          "-fopenmp"
+        ],
+        "libs": [
+          "-lm"
+        ],
+        "mpi": false,
+        "description": "Assignment 3 program, unchanged (commit 319d6db): blocked_seq and blocked_omp"
+      },
+      "matmul": {
+        "source": "c/baselines/matmul.c",
+        "exe": "matmul",
+        "flags": [
+          "-O2",
+          "-std=c11",
+          "-Wall",
+          "-Wextra"
+        ],
+        "libs": [
+          "-lm"
+        ],
+        "mpi": false,
+        "description": "Assignment 1 C program, unchanged (commit 441ae4d): basic i-j-k triple loop"
+      }
+    }
+  },
+  "openmp_environment": {
+    "OMP_DYNAMIC": "FALSE",
+    "OMP_NUM_THREADS": "set per configuration to the threads per rank t (baselines: thread count p)",
+    "OMP_WAIT_POLICY": "not set (libgomp default)",
+    "OMP_PROC_BIND / OMP_PLACES": "not set: threads are pinned by the programs (--affinity spread)"
+  },
+  "input": {
+    "reused_from": "Assignment 1 generator (scripts/generate_inputs.py, commit 441ae4d), also used in Assignments 2 and 3",
+    "generator": "numpy.random.default_rng (PCG64), seeded with [seed, n]",
+    "seed": 20261012,
+    "distribution": "uniform",
+    "low": -1.0,
+    "high": 1.0,
+    "dtype": "float64 (IEEE 754 binary64), little-endian, row-major"
+  },
+  "experiments": {
+    "baselines": {
+      "description": "Sequential and shared-memory baselines measured in the same campaign: Assignment 1 basic ijk, Assignment 3 blocked_seq and blocked_omp",
+      "runs": [
+        {
+          "program": "matmul",
+          "method": "basic_ijk",
+          "sizes": [
+            1024,
+            2048
+          ],
+          "dump": true
+        },
+        {
+          "program": "parallel",
+          "method": "blocked_seq",
+          "sizes": [
+            1024,
+            2048,
+            4096,
+            6144
+          ],
+          "dump": true
+        },
+        {
+          "program": "parallel",
+          "method": "blocked_omp",
+          "sizes": [
+            1024,
+            2048,
+            4096,
+            6144
+          ],
+          "threads": [
+            1,
+            2,
+            4,
+            8,
+            16
+          ]
+        }
+      ]
+    },
+    "strong": {
+      "description": "Strong scaling on one node: fixed n, P MPI ranks with one thread each",
+      "runs": [
+        {
+          "program": "distributed",
+          "method": "mpi_blocked",
+          "sizes": [
+            1024,
+            2048,
+            4096,
+            6144
+          ],
+          "ranks": [
+            1,
+            2,
+            4,
+            6,
+            8,
+            12,
+            16
+          ],
+          "threads": [
+            1
+          ],
+          "dump_ranks": [
+            1,
+            16
+          ]
+        }
+      ]
+    },
+    "hybrid": {
+      "description": "Ranks x threads per rank with a fixed total number of execution contexts (8 or 16) on one node",
+      "runs": [
+        {
+          "program": "distributed",
+          "method": "mpi_blocked_omp",
+          "sizes": [
+            4096
+          ],
+          "rank_thread_pairs": [
+            [
+              1,
+              8
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              4,
+              2
+            ],
+            [
+              1,
+              16
+            ],
+            [
+              2,
+              8
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              8,
+              2
+            ]
+          ]
+        }
+      ]
+    },
+    "weak": {
+      "description": "Weak scaling on one node: n = 2048 * P^(1/3) (rounded) keeps the 2 n^3 flops per rank constant",
+      "runs": [
+        {
+          "program": "distributed",
+          "method": "mpi_blocked",
+          "size_rank_pairs": [
+            [
+              2048,
+              1
+            ],
+            [
+              2580,
+              2
+            ],
+            [
+              3251,
+              4
+            ],
+            [
+              4096,
+              8
+            ],
+            [
+              5161,
+              16
+            ]
+          ],
+          "threads": [
+            1
+          ],
+          "dump_all": true
+        }
+      ]
+    },
+    "barriers": {
+      "description": "Supplementary: end-to-end time without the three inner phase barriers",
+      "runs": [
+        {
+          "program": "distributed",
+          "method": "mpi_blocked",
+          "sizes": [
+            2048,
+            4096
+          ],
+          "ranks": [
+            2,
+            8,
+            16
+          ],
+          "threads": [
+            1
+          ],
+          "no_phase_barriers": true
+        }
+      ]
+    },
+    "repeat_p1": {
+      "description": "Follow-up after the main campaign: blocked_seq and MPI with P = 1 measured again in new processes, to check whether the P = 1 differences of the main study are a systematic MPI overhead",
+      "runs": [
+        {
+          "program": "parallel",
+          "method": "blocked_seq",
+          "sizes": [
+            4096,
+            6144
+          ]
+        },
+        {
+          "program": "distributed",
+          "method": "mpi_blocked",
+          "sizes": [
+            4096,
+            6144
+          ],
+          "ranks": [
+            1
+          ],
+          "threads": [
+            1
+          ]
+        },
+        {
+          "program": "parallel",
+          "method": "blocked_omp",
+          "sizes": [
+            4096,
+            6144
+          ],
+          "threads": [
+            1
+          ]
+        }
+      ]
+    },
+    "multinode": {
+      "description": "Two physical machines on the same LAN: ranks split evenly between this laptop (rank 0, reads the inputs) and a second PC; host names given with --hosts",
+      "hosts": [],
+      "runs": [
+        {
+          "program": "distributed",
+          "method": "mpi_blocked",
+          "sizes": [
+            1024,
+            2048,
+            4096
+          ],
+          "layouts": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              8,
+              8
+            ]
+          ],
+          "threads": [
+            1
+          ]
+        },
+        {
+          "program": "distributed",
+          "method": "mpi_blocked_omp",
+          "sizes": [
+            1024,
+            2048,
+            4096
+          ],
+          "layouts": [
+            [
+              1,
+              1
+            ]
+          ],
+          "threads": [
+            8
+          ]
+        }
+      ]
+    }
+  }
+}

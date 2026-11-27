@@ -1,0 +1,16 @@
+.venv/
+build/
+data/
+outputs/
+pilot/
+__pycache__/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.listing
+bench_log.txt
+BD_Individual_Assignments_2026_2027.pdf
+.claude/
+report/preamble_tmp.tex
+report/body.tex

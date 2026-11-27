@@ -1,0 +1,20 @@
+n,experiment,method,ranks,threads,reference,max_abs_error,max_error_over_bound,within_tolerance,hash_c,label,bitwise_equal_to
+1024,baselines,basic_ijk,1,1,numpy dense A@B,1.350e-13,2.454e-03,True,,baselines/basic_ijk,baselines/blocked_seq strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1
+1024,baselines,blocked_seq,1,1,numpy dense A@B,1.350e-13,2.454e-03,True,ca4df33c0bfdde88,baselines/blocked_seq,baselines/basic_ijk strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1
+1024,strong,mpi_blocked,1,1,numpy dense A@B,1.350e-13,2.454e-03,True,ca4df33c0bfdde88,strong/mpi_blocked/P1t1,baselines/basic_ijk baselines/blocked_seq strong/mpi_blocked/P16t1
+1024,strong,mpi_blocked,16,1,numpy dense A@B,1.350e-13,2.454e-03,True,ca4df33c0bfdde88,strong/mpi_blocked/P16t1,baselines/basic_ijk baselines/blocked_seq strong/mpi_blocked/P1t1
+2048,baselines,basic_ijk,1,1,numpy dense A@B,2.913e-13,1.247e-03,True,,baselines/basic_ijk,baselines/blocked_seq strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1 weak/mpi_blocked/P1t1
+2048,baselines,blocked_seq,1,1,numpy dense A@B,2.913e-13,1.247e-03,True,572b8fc38d61d8e9,baselines/blocked_seq,baselines/basic_ijk strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1 weak/mpi_blocked/P1t1
+2048,strong,mpi_blocked,1,1,numpy dense A@B,2.913e-13,1.247e-03,True,572b8fc38d61d8e9,strong/mpi_blocked/P1t1,baselines/basic_ijk baselines/blocked_seq strong/mpi_blocked/P16t1 weak/mpi_blocked/P1t1
+2048,strong,mpi_blocked,16,1,numpy dense A@B,2.913e-13,1.247e-03,True,572b8fc38d61d8e9,strong/mpi_blocked/P16t1,baselines/basic_ijk baselines/blocked_seq strong/mpi_blocked/P1t1 weak/mpi_blocked/P1t1
+2048,weak,mpi_blocked,1,1,numpy dense A@B,2.913e-13,1.247e-03,True,572b8fc38d61d8e9,weak/mpi_blocked/P1t1,baselines/basic_ijk baselines/blocked_seq strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1
+2580,weak,mpi_blocked,2,1,numpy dense A@B,3.837e-13,1.038e-03,True,520a745ccad4206c,weak/mpi_blocked/P2t1,
+3251,weak,mpi_blocked,4,1,numpy dense A@B,6.111e-13,1.053e-03,True,72b521a991c92091,weak/mpi_blocked/P4t1,
+4096,baselines,blocked_seq,1,1,numpy dense A@B,6.608e-13,7.258e-04,True,ce51bf83bc029e60,baselines/blocked_seq,strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1 weak/mpi_blocked/P8t1
+4096,strong,mpi_blocked,1,1,numpy dense A@B,6.608e-13,7.258e-04,True,ce51bf83bc029e60,strong/mpi_blocked/P1t1,baselines/blocked_seq strong/mpi_blocked/P16t1 weak/mpi_blocked/P8t1
+4096,strong,mpi_blocked,16,1,numpy dense A@B,6.608e-13,7.258e-04,True,ce51bf83bc029e60,strong/mpi_blocked/P16t1,baselines/blocked_seq strong/mpi_blocked/P1t1 weak/mpi_blocked/P8t1
+4096,weak,mpi_blocked,8,1,numpy dense A@B,6.608e-13,7.258e-04,True,ce51bf83bc029e60,weak/mpi_blocked/P8t1,baselines/blocked_seq strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1
+5161,weak,mpi_blocked,16,1,numpy dense A@B,8.242e-13,5.490e-04,True,e986d4d988babda6,weak/mpi_blocked/P16t1,
+6144,baselines,blocked_seq,1,1,numpy dense A@B,9.948e-13,4.707e-04,True,136d2b82a4bedf80,baselines/blocked_seq,strong/mpi_blocked/P16t1 strong/mpi_blocked/P1t1
+6144,strong,mpi_blocked,1,1,numpy dense A@B,9.948e-13,4.707e-04,True,136d2b82a4bedf80,strong/mpi_blocked/P1t1,baselines/blocked_seq strong/mpi_blocked/P16t1
+6144,strong,mpi_blocked,16,1,numpy dense A@B,9.948e-13,4.707e-04,True,136d2b82a4bedf80,strong/mpi_blocked/P16t1,baselines/blocked_seq strong/mpi_blocked/P1t1
